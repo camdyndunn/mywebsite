@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basketball | Camdyn Campbell</title>
+    <link rel="stylesheet" href="css/fromscratch2.css">
+</head>
+<body id="top">
+    <nav aria-label="Main">
+        <a href="index.html">← Camdyn Campbell’s résumé</a>
+        <a href="#players">Compare NBA players ↓</a>
+    </nav>
+
+    <header>
+        <img src="assets/img/team-bench.jpeg" alt="Six basketball players and their coach seated on the sideline">
+        <div class="title">
+            <p>Basketball</p>
+            <h1>On the court</h1>
+        </div>
+    </header>
+
+    <main>
+        <div class="guide">
+            <section>
+                <h2>The 15-shot challenge</h2>
+                <p>How consistent is your jump shot? Try five shots from each of three spots and keep a score out of 15.</p>
+                <ol>
+                    <li>Pick three spots near the basket.
+                        <ul>
+                            <li>Start directly in front of the rim.</li>
+                            <li>Move to the left and right sides at the same distance.</li>
+                        </ul>
+                    </li>
+                    <li>Take five shots per spot. Hold your follow-through until the ball reaches the rim.</li>
+                    <li>Record your makes at each spot. Start your next round on your weakest side.</li>
+                </ol>
+            </section>
+
+            <section>
+                <h2>Caitlin Clark’s best assists</h2>
+                <div class="video">
+                    <iframe src="https://www.youtube-nocookie.com/embed/F9hftqGpViw"
+                        title="Caitlin Clark’s 2024 WNBA assist highlights from the Indiana Fever"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+                </div>
+                <script>
+                    if (location.protocol === "file:") {
+                        const notice = document.createElement("p");
+                        notice.textContent = "For embedded playback, open this page with Live Server or use the YouTube link below.";
+                        document.querySelector(".video").replaceWith(notice);
+                    }
+                </script>
+                <a href="https://www.youtube.com/watch?v=F9hftqGpViw" target="_blank" rel="noopener">Watch on YouTube ↗</a>
+            </section>
+        </div>
+
+        <section id="players">
+            <h2>Compare NBA players</h2>
+            <p>Pick two players in NBA Math’s interactive dashboard. Which types of plays do they use most often?</p>
+            <div class="dashboard">
+                <iframe src="https://public.tableau.com/views/PlayTypeApp/Dashboard1?:showVizHome=no&amp;:embed=yes&amp;:toolbar=yes"
+                    title="NBA Play-Type Data on Tableau Public"
+                    loading="lazy" allowfullscreen></iframe>
+            </div>
+            <a href="https://public.tableau.com/app/profile/nba.math/viz/PlayTypeApp/Dashboard1">Open in Tableau Public ↗</a>
+        </section>
+    </main>
+
+    <footer><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>

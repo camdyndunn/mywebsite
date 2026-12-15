@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 600">
+<defs>
+ <radialGradient id="court" cx=".75" cy=".3" r=".8"><stop stop-color="#355672"/><stop offset="1" stop-color="#101f33"/></radialGradient>
+ <radialGradient id="ball" cx=".32" cy=".22" r=".82"><stop stop-color="#ffbf66"/><stop offset=".55" stop-color="#f66b26"/><stop offset="1" stop-color="#932711"/></radialGradient>
+ <pattern id="grain" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#501e14" opacity=".22"/></pattern>
+ <clipPath id="edge"><circle r="215"/></clipPath>
+</defs>
+<path fill="url(#court)" d="M0 0h1400v600H0z"/>
+<g fill="none" stroke="#c3dde6" opacity=".36" stroke-width="5" transform="rotate(-19 700 300)">
+ <circle cx="1240" cy="300" r="580"/><circle cx="900" cy="300" r="140"/>
+ <path d="M900 160h700v280H900zM220 -400V900"/><circle cx="220" cy="300" r="160"/>
+</g>
+<g transform="translate(1030 272) rotate(28)">
+ <circle r="215" fill="url(#ball)"/><circle r="215" fill="url(#grain)"/>
+ <g clip-path="url(#edge)" fill="none" stroke="#281d21" stroke-width="10">
+ <path d="M-225 0Q0 -70 225 0M0 -225Q-90 0 0 225M-170 -180C-55 -110 -70 90 -170 180M160 -180C-45 -110 -45 95 160 180"/>
+ </g>
+</g>
+</svg>
