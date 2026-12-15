@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9-Shot Challenge | Camdyn Campbell</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#101f33;color:#fff8e9;font:16px/1.45 system-ui,sans-serif}
+main {width:min(94%,820px);margin:auto;padding:18px 0 40px}
+nav, .row {display:flex;align-items:center;justify-content:space-between;gap:12px}
+a {color:#ffba77}
+button,select {font:inherit;cursor:pointer;border-radius:9px;padding:8px 12px;background:#192f48;border:1px solid #63778e;color:white}
+:focus-visible {outline:3px solid #8bf6db;outline-offset:3px}
+h1 {font:italic 900 clamp(28px,6vw,52px)/1 system-ui;letter-spacing:-.05em;margin:22px 0 12px;text-transform:uppercase}
+.stats,.spots {display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.stats {padding:10px;background:#091624;border-radius:14px 14px 0 0}
+.stats div {font:bold 12px system-ui;letter-spacing:.1em;text-transform:uppercase}
+b {display:block;font:bold 26px monospace;color:#ffba77}
+svg {display:block;width:100%;background:#213c54}
+.spots div {border-bottom:3px solid #526479;padding:8px 0;font-weight:700}
+.spots .active {color:#ffba77;border-color:currentColor}
+#message {margin:14px 0;font-weight:bold;min-height:24px;text-align:center}
+.track {position:relative;background:#50627a;height:26px;border-radius:8px;margin:0 5px 18px}
+#zone {position:absolute;background:#48e4b1;height:100%;border-radius:4px}
+#needle {position:absolute;top:-5px;height:36px;width:7px;background:white;border:2px solid #101f33;transform:translateX(-50%);border-radius:5px}
+#shoot {width:100%;background:#ff9145;color:#101f33;font-weight:900;font-size:21px;padding:13px;border:none;touch-action:manipulation}
+#shoot:disabled {opacity:.65;cursor:wait}
+p {color:#d1dfed;margin:12px 0}
+@media(max-width:480px){nav,.row,.spots {font-size:14px}button,select{padding:7px}}
+dialog {width:min(92%,420px);background:#152d46;color:#fff8e9;border:2px solid #ffba77;border-radius:20px;text-align:center;padding:26px}
+dialog::backdrop {background:#071421c9}
+dialog h2 {margin:0;font-style:italic}
+#finalScore {font-size:clamp(48px,12vw,76px);margin:10px 0}
+#time {color:#48e4b1;font:bold 24px monospace}
+#again {background:#ff9145;color:#101f33;font-weight:bold}
+#confetti {position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#confetti i {position:absolute;top:-20px;width:9px;height:15px}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="fromscratch.html">← Back to basketball</a><button id="reset">Restart</button></nav>
+<h1>9-shot challenge</h1>
+<div class="stats">
+<div>Made<b id="score">0/0</b></div><div>Streak<b id="streak">0</b></div><div>Best round<b id="best">—</b></div>
+</div>
+<svg viewBox="0 0 800 320" role="img" aria-label="Basketball court with a hoop and three shooting spots">
+<defs>
+<pattern id="wood" width="112" height="32" patternUnits="userSpaceOnUse">
+<rect width="112" height="32" fill="#d99a63"/><path d="M0 0H112M0 16H112M30 0V16M86 16V32" stroke="#c18251"/>
+</pattern>
+<radialGradient id="orange" cx=".3" cy=".25" r=".8"><stop stop-color="#ffbc54"/><stop offset="1" stop-color="#de4b16"/></radialGradient>
+</defs>
+<path fill="url(#wood)" d="M0 145H800V320H0Z"/>
+<path fill="#a74b36" d="M330 155H470L510 245H290Z"/>
+<g stroke="#fff6da" fill="none" stroke-width="3">
+<path d="M0 155H800M330 155L290 245H510L470 155M105 155Q110 355 400 355Q690 355 695 155"/>
+<ellipse cx="400" cy="245" rx="110" ry="35"/>
+<circle cx="164" cy="244" r="25"/><circle cx="636" cy="244" r="25"/><circle cx="400" cy="289" r="25"/>
+<rect x="331" y="25" width="138" height="84" rx="4" fill="#4b687c"/>
+<rect x="373" y="61" width="54" height="42"/>
+<path d="M372 105L383 141H417L428 105M382 105L405 141M418 105L395 141M395 105L417 137M405 105L383 137"/>
+</g>
+<g id="ball" transform="translate(400 289)" stroke="#451f16" stroke-width="2" fill="none">
+<circle r="21" fill="url(#orange)"/><path d="M-21 0H21M0 -21V21M-14 -15Q1 0 -14 15M14 -15Q-1 0 14 15"/>
+</g>
+<path stroke="#ff592c" stroke-width="7" d="M369 105H431"/>
+</svg>
+<div class="spots"><div id="left"></div><div id="center"></div><div id="right"></div></div>
+<div id="message" role="status">Three shots per spot. Start at center.</div>
+<div class="track"><div id="zone"></div><div id="needle"></div></div>
+<button id="shoot">Start round</button>
+<p>Tap Shoot or press Space when the white marker reaches the green zone. Aim for the middle for a swish. Each basket counts as one.</p>
+<div class="row">
+<label>Speed <select id="speed"><option value="2000">Practice</option><option selected value="1350">Regular</option><option value="950">Fast</option></select></label>
+<span id="remaining">9 shots left</span>
+</div>
+</main>
+<dialog id="finish" aria-labelledby="headline" aria-describedby="finalScore time">
+  <div id="confetti" aria-hidden="true"></div>
+  <h2 id="headline">Round complete!</h2>
+  <b id="finalScore"></b>
+  <div id="time"></div>
+  <p id="summary"></p>
+  <button id="review">View court</button>
+  <button id="again" autofocus>Play again</button>
+</dialog>
+<script>
+const $ = id => document.getElementById(id);
+const spots = ['center','left','right'];
+const points = [[400,289],[164,244],[636,244]];
+let phase, attempts, made, streak, counts, start, position, target, width, frame, best;
+let roundStart;
+function celebrate(elapsed,record){
+  const tenths=Math.floor(elapsed/100);
+  const seconds=String(Math.floor(tenths/10)%60).padStart(2,'0');
+  const duration=Math.floor(tenths/600)+':'+seconds+'.'+tenths%10;
+  $('headline').textContent=made===9?'Perfect round!':record?'New personal best!':'Round complete!';
+  $('finalScore').textContent=made+' / 9';
+  $('time').textContent='Time '+duration;
+  $('summary').textContent=Math.round(made/9*100)+'% shooting · '+$('speed').selectedOptions[0].text+' speed';
+  $('message').textContent+=' Time '+duration;
+  $('finish').showModal();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colors=['#ff9145','#48e4b1','#fff8e9','#ff638e','#ffd447'];
+  for(let i=0;i<95;i++){
+    const chip=document.createElement('i');
+    chip.style.left=Math.random()*100+'%';
+    chip.style.background=colors[i%colors.length];
+    $('confetti').append(chip);
+    chip.animate([{transform:'translate(0,0)'},{transform:'translate('+(Math.random()*240-120)+'px,110vh) rotate(720deg)'}],
+      {duration:1700+Math.random()*1400,delay:Math.random()*700}).onfinish=()=>chip.remove();
+  }
+}
+$('finish').onclose=()=>$('confetti').replaceChildren();
+$('review').onclick=()=>$('finish').close();
+$('again').onclick=()=>{ $('finish').close(); shoot(); };
+function render(){
+  $('score').textContent = made+'/'+attempts;
+  $('streak').textContent = streak;
+  $('best').textContent = best === null ? '—' : best+'/9';
+  $('remaining').textContent = (9-attempts)+' shots left';
+  spots.forEach((name,i)=>{
+    $(name).textContent = name[0].toUpperCase()+name.slice(1)+' '+counts[i]+'/3';
+    $(name).className = Math.floor(attempts/3)===i ? 'active' : '';
+  });
+}
+function place(x,y,angle=0){
+  $('ball').setAttribute('transform','translate('+x+' '+y+') rotate('+angle+')');
+}
+function setup(){
+  const spot = Math.floor(attempts/3);
+  place(...points[spot]);
+  width = 26 - spot*4;
+  target = attempts===0 ? 50 : 25 + Math.random()*50;
+  $('zone').style.left = (target-width/2)+'%';
+  $('zone').style.width = width+'%';
+  position=0;
+  $('needle').style.left='0%';
+}
+function reset(){
+  cancelAnimationFrame(frame);
+  attempts=made=streak=0;
+  counts=[0,0,0];
+  phase='ready';
+  best=null;
+  try {best=localStorage.getItem('court-best-9-'+$('speed').value)} catch {}
+  $('speed').disabled=false;
+  $('shoot').disabled=false;
+  $('shoot').textContent='Start round';
+  $('message').textContent='Three shots per spot. Start at center.';
+  setup();render();
+}
+function aim(now){
+  const cycle = Math.max(0,now-start)/Number($('speed').value);
+  position=100*(1-Math.abs(cycle%2-1));
+  $('needle').style.left=position+'%';
+  frame=requestAnimationFrame(aim);
+}
+function begin(){
+  phase='aim';
+  $('shoot').disabled=false;
+  $('shoot').textContent='Shoot';
+  start=performance.now();
+  frame=requestAnimationFrame(aim);
+}
+function shoot(){
+  if(phase==='flight') return;
+  if(phase==='done') reset();
+  if(phase==='ready'){
+    roundStart=performance.now();
+    $('speed').disabled=true;
+    $('message').textContent='Center • Shoot in the green zone';
+    begin();
+    return;
+  }
+  phase='flight';
+  cancelAnimationFrame(frame);
+  $('shoot').disabled=true;
+  const spot=Math.floor(attempts/3);
+  const [x,y]=points[spot];
+  const error=position-target;
+  const hit=Math.abs(error)<=width/2;
+  const endX=hit ? 400 : 400+Math.sign(error)*60;
+  const launch=performance.now();
+  const elapsed=launch-roundStart;
+  function fly(now){
+    const t=Math.min(1,Math.max(0,(now-launch)/650));
+    place(x+(endX-x)*t,y+(105-y)*t-460*t*(1-t),360*t);
+    if(t<1){frame=requestAnimationFrame(fly);return}
+    attempts++;
+    if(hit){made++;counts[spot]++;streak++} else streak=0;
+    render();
+    const result=hit ? (Math.abs(error)<3?'Swish!':'Made it!') : (error<0?'Missed left.':'Missed right.');
+    if(attempts===9){
+      phase='done';
+      const record=best===null || made>Number(best);
+      if(record){
+        best=made;
+        try {localStorage.setItem('court-best-9-'+$('speed').value,String(best))} catch {}
+      }
+      render();
+      $('message').textContent=result+' '+made+'/9 ('+Math.round(made/9*100)+'%). '+(record?'New best! ':'')+
+        (made===9?'Perfect round!': 'Practice next: '+spots[counts.indexOf(Math.min(...counts))]+'.');
+      $('shoot').disabled=false;
+      $('shoot').textContent='Play again';
+      $('speed').disabled=false;
+      celebrate(elapsed,record);
+      return;
+    }
+    setup();
+    $('message').textContent=result+' Next shot: '+spots[Math.floor(attempts/3)]+'.';
+    begin();
+  }
+  frame=requestAnimationFrame(fly);
+}
+$('shoot').onclick=shoot;
+$('reset').onclick=reset;
+$('speed').onchange=reset;
+document.addEventListener('keydown',event=>{
+  if(!$('finish').open && event.code==='Space' && !['speed','reset'].includes(event.target.id)){
+    event.preventDefault();
+    if(!event.repeat) shoot();
+  }
+});
+reset();
+</script>
+</body>
+</html>
